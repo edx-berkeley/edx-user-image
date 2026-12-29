@@ -35,7 +35,7 @@ jobs:
 
       - name: Build the image and push to artifact registry
         id: build-and-push
-        uses: jupyterhub/repo2docker-action@master
+        uses: jupyterhub/repo2docker-action@944ff9c9f79ba9a112c153d7ad3865d872810666
         with:
           FORCE_REPO2DOCKER_VERSION: jupyter-repo2docker==2024.07.0
           DOCKER_REGISTRY: us-central1-docker.pkg.dev
