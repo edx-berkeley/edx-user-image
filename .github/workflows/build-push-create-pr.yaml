@@ -8,6 +8,9 @@ on:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     timeout-minutes: 90
     env:
       DOCKER_CONFIG: $HOME/.docker
@@ -26,12 +29,20 @@ jobs:
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
           df -h
 
+      - name: Authenticate to GCP
+        id: gcp-auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/75088546496/locations/global/workloadIdentityPools/edx-github/providers/github
+          service_account: edx-image-ci@data8x-scratch.iam.gserviceaccount.com
+          token_format: access_token
+
       - name: Log in to GAR
         uses: docker/login-action@v4
         with:
           registry: us-central1-docker.pkg.dev
-          username: _json_key
-          password: ${{ secrets.GCP_SA_KEY }}
+          username: oauth2accesstoken
+          password: ${{ steps.gcp-auth.outputs.access_token }}
 
       - name: Build the image and push to artifact registry
         id: build-and-push
